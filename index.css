@@ -1,0 +1,381 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Car,
+  Search,
+  PlusCircle,
+  Leaf,
+  Shield,
+  Users,
+  DollarSign,
+  TrendingDown,
+  ArrowRight,
+  CheckCircle2,
+  Sparkles,
+  Award,
+  Globe,
+  Compass,
+} from 'lucide-react';
+import { RideSearch } from '../components/RideSearch';
+import { RideCard } from '../components/RideCard';
+import { ImpactCalculator } from '../components/ImpactCalculator';
+import { getRides, getPlatformStats, joinRide, leaveRide, cancelRide } from '../lib/storage';
+import { Ride } from '../types/ride';
+import { useToast } from '../components/ToastNotification';
+import { formatCurrency } from '../lib/calculations';
+
+export const HomePage: React.FC = () => {
+  const navigate = useNavigate();
+  const [featuredRides, setFeaturedRides] = useState<Ride[]>([]);
+  const [platformStats, setPlatformStats] = useState(getPlatformStats());
+  const { showToast } = useToast();
+
+  const loadData = () => {
+    const rides = getRides().filter((r) => r.status === 'active' && r.availableSeats > 0);
+    setFeaturedRides(rides.slice(0, 3));
+    setPlatformStats(getPlatformStats());
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleSearch = (origin: string, destination: string, date: string) => {
+    const params = new URLSearchParams();
+    if (origin) params.append('origin', origin);
+    if (destination) params.append('destination', destination);
+    if (date) params.append('date', date);
+    navigate(`/rides?${params.toString()}`);
+  };
+
+  const handleJoinRide = (id: string) => {
+    const res = joinRide(id);
+    if (res.success) {
+      showToast(res.message, 'success');
+      loadData();
+    } else {
+      showToast(res.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+      {/* Sleek Layout Hero + Sidebar Section */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left Column: Hero Banner & Quick Search */}
+        <div className="flex-1 lg:flex-[1.2] flex flex-col gap-6">
+          {/* Emerald 900 Banner */}
+          <div className="bg-emerald-900 rounded-3xl p-8 text-white relative overflow-hidden flex flex-col justify-center min-h-[280px] shadow-xl">
+            <div className="absolute top-[-20%] right-[-10%] w-64 h-64 bg-emerald-400 opacity-10 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 max-w-lg">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-800/80 text-emerald-300 rounded-full text-xs font-bold border border-emerald-700/80 mb-3">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Campus & Office Commute Network</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight mb-3 tracking-tight">
+                Commute Smarter,<br />Save Together.
+              </h1>
+              <p className="text-emerald-100 text-sm sm:text-base mb-6 max-w-md leading-relaxed">
+                Join the university car-pooling community. Reduce costs, meet friends, and shrink your carbon footprint.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/rides"
+                  className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-semibold shadow-lg shadow-emerald-900/40 transition-all text-sm flex items-center space-x-2"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Find a Ride</span>
+                </Link>
+                <Link
+                  to="/offer"
+                  className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold backdrop-blur-md transition-all text-sm flex items-center space-x-2"
+                >
+                  <PlusCircle className="w-4 h-4 text-emerald-300" />
+                  <span>Offer a Ride</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Search Box Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-lg text-slate-900">Quick Route Search</h2>
+              <span className="text-xs text-slate-400 font-medium">52+ rides active today</span>
+            </div>
+            <RideSearch onSearch={handleSearch} />
+          </div>
+        </div>
+
+        {/* Right Column: Personal Impact & Upcoming Trip */}
+        <div className="flex-1 lg:flex-[0.8] flex flex-col gap-6">
+          {/* Your Personal Impact */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+            <h2 className="font-bold text-lg text-slate-900">Your Personal Impact</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 shrink-0">
+                  <Leaf className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">CO₂ Saved</div>
+                  <div className="text-xl font-extrabold text-emerald-700">42.8 kg</div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
+                  <DollarSign className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Money Saved</div>
+                  <div className="text-xl font-extrabold text-blue-700">$156.50</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Upcoming Trip Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex-1 flex flex-col justify-between space-y-6">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-bold text-lg text-slate-900">Active Campus Commute</h2>
+                <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+                  Upcoming
+                </span>
+              </div>
+
+              <div className="relative pl-8 border-l-2 border-dashed border-emerald-300 space-y-6 py-2">
+                <div className="relative">
+                  <div className="absolute -left-[37px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-4 border-emerald-100" />
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Current Pickup</div>
+                  <div className="text-sm font-semibold text-slate-900">Pristina Bus Station</div>
+                  <div className="text-xs text-slate-500 mt-0.5">Scheduled departure: 4:30 PM</div>
+                </div>
+
+                <div className="relative">
+                  <div className="absolute -left-[37px] top-0.5 w-4 h-4 rounded-full bg-slate-300 border-4 border-slate-100" />
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Destination</div>
+                  <div className="text-sm font-semibold text-slate-900">Prizren Campus Center</div>
+                  <div className="text-xs text-slate-500 mt-0.5">85 km total journey</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Host Driver</div>
+                <div className="text-sm font-bold text-white">Arta K. (You)</div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Estimated Earned</div>
+                <div className="text-sm font-extrabold text-emerald-400">+$12.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Live Statistics Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-lg">
+          <div className="text-center max-w-xl mx-auto mb-8">
+            <h2 className="text-2xl font-black text-slate-900">Platform Community Impact</h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Real-time metrics calculated from active shared routes
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+                <Car className="w-5 h-5" />
+              </div>
+              <span className="text-3xl font-black text-slate-900 block tracking-tight">
+                {platformStats.totalRides}+
+              </span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mt-1">
+                Total Shared Rides
+              </span>
+            </div>
+
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center mx-auto mb-3">
+                <Users className="w-5 h-5" />
+              </div>
+              <span className="text-3xl font-black text-slate-900 block tracking-tight">
+                {platformStats.activeUsers}+
+              </span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mt-1">
+                Active Commuters
+              </span>
+            </div>
+
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mx-auto mb-3">
+                <DollarSign className="w-5 h-5" />
+              </div>
+              <span className="text-3xl font-black text-emerald-600 block tracking-tight">
+                {formatCurrency(platformStats.moneySavedUsd)}
+              </span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mt-1">
+                Total Money Saved
+              </span>
+            </div>
+
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+                <Leaf className="w-5 h-5" />
+              </div>
+              <span className="text-3xl font-black text-teal-600 block tracking-tight">
+                {platformStats.co2SavedKg} kg
+              </span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mt-1">
+                CO₂ Emissions Saved
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-100">
+            Simple & Transparent
+          </span>
+          <h2 className="text-3xl font-black text-slate-900 tracking-tight mt-3">
+            How EcoRide Works
+          </h2>
+          <p className="text-slate-600 text-sm mt-2">
+            Five simple steps to start sharing rides and reducing your daily commute carbon footprint.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          {[
+            {
+              step: '01',
+              title: 'Find a Ride',
+              desc: 'Search for routes matching your origin, destination, and schedule.',
+              icon: Search,
+            },
+            {
+              step: '02',
+              title: 'Join a Ride',
+              desc: 'Reserve your seat instantly with zero hassle or registration fees.',
+              icon: CheckCircle2,
+            },
+            {
+              step: '03',
+              title: 'Share the Cost',
+              desc: 'Fairly split fuel and toll expenses with driver & fellow passengers.',
+              icon: DollarSign,
+            },
+            {
+              step: '04',
+              title: 'Travel Together',
+              desc: 'Enjoy comfortable trips with verified university & office colleagues.',
+              icon: Users,
+            },
+            {
+              step: '05',
+              title: 'Reduce Emissions',
+              desc: 'Track your personal CO₂ reduction directly in your dashboard.',
+              icon: Leaf,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.step}
+                className="bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-emerald-300 shadow-xs hover:shadow-md transition-all relative group"
+              >
+                <span className="text-3xl font-black text-slate-200 group-hover:text-emerald-500 transition-colors block mb-2">
+                  {item.step}
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Featured Rides Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+              Featured Available Rides
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Explore upcoming trips ready for passenger booking
+            </p>
+          </div>
+
+          <Link
+            to="/rides"
+            className="inline-flex items-center space-x-1.5 text-sm font-bold text-emerald-600 hover:text-emerald-700 transition-colors"
+          >
+            <span>View All Available Rides</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredRides.map((ride) => (
+            <RideCard
+              key={ride.id}
+              ride={ride}
+              onJoin={handleJoinRide}
+              onLeave={(id) => {
+                leaveRide(id);
+                loadData();
+              }}
+              onCancel={(id) => {
+                cancelRide(id);
+                loadData();
+              }}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive Impact Calculator Widget */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ImpactCalculator />
+      </section>
+
+      {/* Call to Action Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="max-w-xl text-center lg:text-left">
+            <h2 className="text-3xl font-black tracking-tight">Ready to Start Commuting Greener?</h2>
+            <p className="text-emerald-100 text-sm mt-2 leading-relaxed">
+              Join hundreds of students and colleagues already sharing rides on EcoRide today.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4 w-full lg:w-auto">
+            <Link
+              to="/offer"
+              className="w-full sm:w-auto px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 font-bold text-base rounded-2xl shadow-md transition-all text-center"
+            >
+              Post a Ride Offer
+            </Link>
+            <Link
+              to="/rides"
+              className="w-full sm:w-auto px-8 py-4 bg-emerald-800/80 hover:bg-emerald-800 text-white font-bold text-base rounded-2xl border border-emerald-500/50 transition-all text-center"
+            >
+              Search Rides
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

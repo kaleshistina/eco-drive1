@@ -1,0 +1,261 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Car, UserCheck, PlusCircle, Trash2, Edit, Users, DollarSign, Leaf, Calendar, Clock, MapPin, Eye } from 'lucide-react';
+import { getRides, getCurrentUser, cancelRide, leaveRide, updateRide } from '../lib/storage';
+import { Ride } from '../types/ride';
+import { RideCard } from '../components/RideCard';
+import { EmptyState } from '../components/EmptyState';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useToast } from '../components/ToastNotification';
+import { formatCurrency, formatDate, formatDistance, calculateCO2SavedKg } from '../lib/calculations';
+import { RideDetailsModal } from '../components/RideDetailsModal';
+
+export const MyRidesPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'offered' | 'joined'>('offered');
+  const [rides, setRides] = useState<Ride[]>([]);
+  const currentUser = getCurrentUser();
+  const { showToast } = useToast();
+
+  // Confirmation dialog states
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    actionType: 'cancel' | 'leave';
+    rideId: string;
+  }>({
+    isOpen: false,
+    title: '',
+    description: '',
+    actionType: 'cancel',
+    rideId: '',
+  });
+
+  // Selected ride for details view modal
+  const [selectedRideModal, setSelectedRideModal] = useState<Ride | null>(null);
+
+  const loadData = () => {
+    setRides(getRides());
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const offeredRides = rides.filter(
+    (r) => r.driverId === currentUser.id && r.status === 'active'
+  );
+
+  const joinedRides = rides.filter(
+    (r) => r.driverId !== currentUser.id && r.passengers.some((p) => p.id === currentUser.id) && r.status === 'active'
+  );
+
+  // Financial totals
+  const totalOfferedEarnings = offeredRides.reduce(
+    (acc, r) => acc + r.pricePerPassenger * r.passengers.length,
+    0
+  );
+
+  const totalJoinedSpent = joinedRides.reduce(
+    (acc, r) => acc + r.pricePerPassenger,
+    0
+  );
+
+  const handleConfirmAction = () => {
+    if (confirmModal.actionType === 'cancel') {
+      const res = cancelRide(confirmModal.rideId);
+      if (res.success) {
+        showToast('Ride cancelled successfully.', 'info');
+        loadData();
+      } else {
+        showToast(res.message, 'error');
+      }
+    } else if (confirmModal.actionType === 'leave') {
+      const res = leaveRide(confirmModal.rideId);
+      if (res.success) {
+        showToast('You left the ride.', 'info');
+        loadData();
+      } else {
+        showToast(res.message, 'error');
+      }
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">My Shared Rides</h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Manage rides you are hosting as a driver or traveling as a passenger.
+          </p>
+        </div>
+
+        <Link
+          to="/offer"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-xs transition-colors self-start md:self-auto"
+        >
+          <PlusCircle className="w-4 h-4" />
+          <span>Post New Ride</span>
+        </Link>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center space-x-2 border-b border-slate-200 pb-px">
+        <button
+          onClick={() => setActiveTab('offered')}
+          className={`px-6 py-3 font-bold text-sm rounded-t-2xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            activeTab === 'offered'
+              ? 'border-emerald-600 text-emerald-800 bg-emerald-50/60'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Car className="w-4 h-4" />
+          <span>Rides I Offer ({offeredRides.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('joined')}
+          className={`px-6 py-3 font-bold text-sm rounded-t-2xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            activeTab === 'joined'
+              ? 'border-emerald-600 text-emerald-800 bg-emerald-50/60'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <UserCheck className="w-4 h-4" />
+          <span>Rides I Joined ({joinedRides.length})</span>
+        </button>
+      </div>
+
+      {/* Tab Content: Offered Rides */}
+      {activeTab === 'offered' && (
+        <div className="space-y-6">
+          {/* Summary Metric for Offered Rides */}
+          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
+                <DollarSign className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">
+                  Total Driver Cost Split Earnings
+                </span>
+                <span className="text-2xl font-black text-slate-900 block">
+                  {formatCurrency(totalOfferedEarnings)}
+                </span>
+              </div>
+            </div>
+
+            <span className="text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+              {offeredRides.length} Active Offered Ride(s)
+            </span>
+          </div>
+
+          {offeredRides.length === 0 ? (
+            <EmptyState
+              icon={Car}
+              title="You haven't posted any rides yet"
+              description="Share your upcoming trips with students or colleagues to split gas expenses!"
+              actionText="Offer a Ride Now"
+              onAction={() => (window.location.href = '/offer')}
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {offeredRides.map((ride) => (
+                <RideCard
+                  key={ride.id}
+                  ride={ride}
+                  showManageActions
+                  onCancel={(id) =>
+                    setConfirmModal({
+                      isOpen: true,
+                      title: 'Cancel Offered Ride?',
+                      description:
+                        'Are you sure you want to cancel this ride offer? Joined passengers will be notified.',
+                      actionType: 'cancel',
+                      rideId: id,
+                    })
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab Content: Joined Rides */}
+      {activeTab === 'joined' && (
+        <div className="space-y-6">
+          {/* Summary Metric for Joined Rides */}
+          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-teal-100 text-teal-700 rounded-xl">
+                <DollarSign className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">
+                  Total Amount Paid for Seats
+                </span>
+                <span className="text-2xl font-black text-slate-900 block">
+                  {formatCurrency(totalJoinedSpent)}
+                </span>
+              </div>
+            </div>
+
+            <span className="text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+              {joinedRides.length} Reserved Trip(s)
+            </span>
+          </div>
+
+          {joinedRides.length === 0 ? (
+            <EmptyState
+              icon={UserCheck}
+              title="You haven't joined any rides yet"
+              description="Find convenient, affordable rides posted by drivers heading your way."
+              actionText="Explore Available Rides"
+              onAction={() => (window.location.href = '/rides')}
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {joinedRides.map((ride) => (
+                <RideCard
+                  key={ride.id}
+                  ride={ride}
+                  onLeave={(id) =>
+                    setConfirmModal({
+                      isOpen: true,
+                      title: 'Leave This Ride?',
+                      description:
+                        'Are you sure you want to cancel your seat reservation for this ride?',
+                      actionType: 'leave',
+                      rideId: id,
+                    })
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        description={confirmModal.description}
+        confirmText={confirmModal.actionType === 'cancel' ? 'Cancel Ride' : 'Leave Ride'}
+        variant={confirmModal.actionType === 'cancel' ? 'danger' : 'warning'}
+        onConfirm={handleConfirmAction}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
+
+      {/* Ride Details Modal if selected */}
+      <RideDetailsModal
+        ride={selectedRideModal}
+        isOpen={!!selectedRideModal}
+        onClose={() => setSelectedRideModal(null)}
+      />
+    </div>
+  );
+};

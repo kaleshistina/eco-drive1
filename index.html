@@ -1,0 +1,229 @@
+import React, { useState } from 'react';
+import {
+  Leaf,
+  Shield,
+  Users,
+  DollarSign,
+  GraduationCap,
+  Briefcase,
+  ChevronDown,
+  Sparkles,
+  Award,
+  CheckCircle2,
+  HeartHandshake,
+  Car,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+export const AboutPage: React.FC = () => {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const faqs = [
+    {
+      q: 'What is EcoRide and who is it for?',
+      a: 'EcoRide is a dedicated car-pooling web platform engineered specifically for university students and workplace colleagues traveling along common transit corridors. It allows drivers with spare seats to list their trips and split travel costs with passengers.',
+    },
+    {
+      q: 'How does cost-sharing work?',
+      a: 'Trips on EcoRide are structured strictly around non-profit cost sharing. Drivers calculate the fuel and vehicle operation costs for the journey, which is divided evenly among passengers. No commercial surge pricing or hidden fees apply!',
+    },
+    {
+      q: 'How are CO₂ emissions savings calculated?',
+      a: 'We estimate carbon savings based on an average gasoline passenger vehicle standard of 120 grams of CO₂ per kilometer. When 3 passengers share 1 car instead of driving 3 separate cars, 2 full vehicle trips worth of emissions are kept out of the atmosphere.',
+    },
+    {
+      q: 'Is EcoRide safe for student commuters?',
+      a: 'Yes! EcoRide encourages campus community connections. Every ride lists driver & passenger profile badges, university emails, verified ratings, vehicle models, and detailed pickup instructions.',
+    },
+    {
+      q: 'Do I need a credit card or payment gateway?',
+      a: 'No external payment gateway is required for this demo application. Seat reservations and fare totals are recorded directly in local storage for seamless usage and cost splitting.',
+    },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+      {/* Hero Header */}
+      <div className="text-center max-w-3xl mx-auto space-y-4">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-xs font-bold border border-emerald-200">
+          <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+          <span>Our Eco Mission</span>
+        </div>
+        <h1 className="text-4xl font-black text-slate-900 tracking-tight">
+          Reinventing Daily Commutes for Campus & Work
+        </h1>
+        <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+          EcoRide was created to eliminate empty seats on highway trips, helping students cut travel expenses while taking real action to reduce carbon emissions.
+        </p>
+      </div>
+
+      {/* Student & Colleague Key Pillars */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-4 relative overflow-hidden group hover:border-emerald-300 transition-colors">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2">
+            <GraduationCap className="w-6 h-6" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900">For University Students</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            College budgets are tight. Public transit can be indirect or overcrowded, while solo driving is expensive. EcoRide lets students travel between hometowns and campus at a fraction of standard bus or train fares.
+          </p>
+          <ul className="space-y-2 text-xs font-semibold text-slate-700 pt-2">
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Save up to 70% on weekend trips home</span>
+            </li>
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Meet fellow students across departments</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-4 relative overflow-hidden group hover:border-teal-300 transition-colors">
+          <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-2">
+            <Briefcase className="w-6 h-6" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900">For Office Colleagues</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Daily office commutes account for millions of unnecessary solo car trips. Car-pooling with coworkers reduces peak rush-hour traffic jams, eases campus parking congestion, and turns commute time into collaborative networking.
+          </p>
+          <ul className="space-y-2 text-xs font-semibold text-slate-700 pt-2">
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+              <span>Split monthly gas and highway toll costs</span>
+            </li>
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+              <span>Lower stress with shared driving duties</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* How EcoRide Works - 5 Step Infographic */}
+      <div className="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-2xl space-y-8">
+        <div className="text-center max-w-xl mx-auto space-y-2">
+          <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+            Step-By-Step Workflow
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black">How EcoRide Works</h2>
+          <p className="text-slate-400 text-xs sm:text-sm">
+            A seamless non-profit carpooling process in 5 steps.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+          {[
+            { step: '1', title: 'Find a Ride', desc: 'Filter available trips by date & route.' },
+            { step: '2', title: 'Join a Ride', desc: 'Reserve your seat with one click.' },
+            { step: '3', title: 'Share Cost', desc: 'Split actual fuel expense fairly.' },
+            { step: '4', title: 'Travel Together', desc: 'Ride comfortably with verified peers.' },
+            { step: '5', title: 'Reduce CO₂', desc: 'Track your personal carbon offset.' },
+          ].map((s) => (
+            <div
+              key={s.step}
+              className="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 text-center space-y-2"
+            >
+              <div className="w-8 h-8 rounded-full bg-emerald-500 text-slate-900 font-black text-sm flex items-center justify-center mx-auto mb-2">
+                {s.step}
+              </div>
+              <h4 className="text-sm font-bold text-white">{s.title}</h4>
+              <p className="text-[11px] text-slate-400 leading-normal">{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Environmental Calculation Methodology */}
+      <div className="bg-emerald-50 rounded-3xl p-8 border border-emerald-200/80 space-y-4">
+        <div className="flex items-center space-x-3">
+          <div className="p-3 bg-emerald-600 text-white rounded-2xl">
+            <Leaf className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-emerald-950">Environmental Impact Methodology</h3>
+            <p className="text-xs text-emerald-800">
+              Standardized formulas used for CO₂ calculations in EcoRide
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-emerald-900 pt-2">
+          <div className="p-4 bg-white/80 rounded-2xl border border-emerald-100">
+            <span className="font-bold block mb-1">Average Vehicle Emissions</span>
+            <p className="text-slate-600">
+              Assumes 120 grams of CO₂ emitted per passenger car per kilometer driven.
+            </p>
+          </div>
+
+          <div className="p-4 bg-white/80 rounded-2xl border border-emerald-100">
+            <span className="font-bold block mb-1">Car-Pool Multiplier</span>
+            <p className="text-slate-600">
+              Each passenger filling an otherwise empty seat prevents one additional solo car trip from occurring.
+            </p>
+          </div>
+
+          <div className="p-4 bg-white/80 rounded-2xl border border-emerald-100">
+            <span className="font-bold block mb-1">Annual Tree Equivalent</span>
+            <p className="text-slate-600">
+              One mature tree absorbs approximately 21 kg of CO₂ per year from the atmosphere.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* FAQ Accordion Section */}
+      <div className="space-y-6">
+        <div className="text-center max-w-xl mx-auto">
+          <h2 className="text-2xl font-black text-slate-900">Frequently Asked Questions</h2>
+          <p className="text-sm text-slate-500 mt-1">Everything you need to know about EcoRide</p>
+        </div>
+
+        <div className="max-w-3xl mx-auto space-y-3">
+          {faqs.map((faq, idx) => (
+            <div
+              key={idx}
+              className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"
+            >
+              <button
+                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                className="w-full p-5 text-left font-bold text-slate-900 text-sm sm:text-base flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <span>{faq.q}</span>
+                <ChevronDown
+                  className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${
+                    openFaq === idx ? 'rotate-180 text-emerald-600' : ''
+                  }`}
+                />
+              </button>
+              {openFaq === idx && (
+                <div className="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Footer CTA */}
+      <div className="text-center space-y-4 pt-4">
+        <h3 className="text-2xl font-bold text-slate-900">Start Sharing Rides Today</h3>
+        <div className="flex justify-center items-center space-x-4">
+          <Link
+            to="/rides"
+            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-xs transition-colors"
+          >
+            Find a Ride
+          </Link>
+          <Link
+            to="/offer"
+            className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm rounded-xl transition-colors"
+          >
+            Offer a Ride
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
